@@ -4,6 +4,12 @@ import type { GitHubRepo } from '../types';
 // successful API request. Live GitHub data replaces it whenever available.
 export const fallbackProjects: GitHubRepo[] = [
   {
+    id: 900005, name: 'frametop-hands-only', full_name: 'AlistairBishop06/frametop-hands-only',
+    html_url: 'https://github.com/AlistairBishop06/frametop-hands-only', description: 'A Frametop fork for hands-only interaction on the Valve Steam Frame.',
+    fork: true, stargazers_count: 0, forks_count: 0, language: null, topics: [], visibility: 'public',
+    updated_at: '2026-11-19T00:00:00Z', homepage: null, has_pages: false, default_branch: 'main',
+  },
+  {
     id: 900001, name: 'Simpsons-Episode-Archive', full_name: 'AlistairBishop06/Simpsons-Episode-Archive',
     html_url: 'https://github.com/AlistairBishop06/Simpsons-Episode-Archive', description: 'A polished media-library interface for browsing Simpsons episodes.',
     fork: false, stargazers_count: 0, forks_count: 0, language: 'TypeScript', topics: ['react', 'media-library'], visibility: 'public',

@@ -12,18 +12,17 @@ const languageColor: Record<string, string> = { TypeScript: '#3178c6', JavaScrip
 
 export function ProjectsExplorer() {
   const { repos, loading, error, source, reload } = useGitHubRepositories();
-  const [includeForks, setIncludeForks] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [view, setView] = useState<ExplorerView>('large');
   const [selected, setSelected] = useState<number | null>(null);
   const [filter, setFilter] = useState('');
   const { open, play, unlockAchievement } = useSystem();
-  const visible = useMemo(() => sortRepositories(repos, includeForks).filter(repo => {
+  const visible = useMemo(() => sortRepositories(repos).filter(repo => {
     const study = getCaseStudyForRepository(repo);
     const matchesMode = showAll || featuredProjectNames.has(repo.name.toLowerCase());
     const query = filter.toLowerCase();
     return matchesMode && (!query || repo.name.toLowerCase().includes(query) || repo.description?.toLowerCase().includes(query) || study.title.toLowerCase().includes(query) || study.tagline.toLowerCase().includes(query));
-  }), [repos, includeForks, showAll, filter]);
+  }), [repos, showAll, filter]);
   const openRepo = (repo: GitHubRepo) => {
     play('folder');
     const project = getCaseStudyForRepository(repo);
@@ -32,7 +31,7 @@ export function ProjectsExplorer() {
   return <ExplorerShell
     title="My Projects" address="P:\\GitHub\\Repositories" count={visible.length} view={view} setView={setView} onRefresh={reload}
     status={loading ? 'Contacting GitHub...' : `${showAll ? 'All projects · automatic case studies' : 'Featured case studies'} · ${source === 'live' ? 'Live GitHub data' : source === 'stale' ? 'Offline cache' : 'Local cache'}`}
-    extraViewItems={[{ label: 'Show all repositories', checked: showAll, action: () => { const next = !showAll; setShowAll(next); if (next) unlockAchievement('all_projects'); } }, { label: 'Show forks', checked: includeForks, action: () => setIncludeForks(value => !value) }]}
+    extraViewItems={[{ label: 'Show all repositories', checked: showAll, action: () => { const next = !showAll; setShowAll(next); if (next) unlockAchievement('all_projects'); } }]}
   >
     <div className="explorer-filter project-filter"><div className="project-mode" role="group" aria-label="Project view"><button className={!showAll ? 'active' : ''} onClick={() => setShowAll(false)}>Featured</button><button className={showAll ? 'active' : ''} onClick={() => { setShowAll(true); unlockAchievement('all_projects'); }}>All Projects</button></div><label>Search: <input value={filter} onChange={event => setFilter(event.target.value)} /></label></div>
     {loading && <div className="loading-state"><div className="xp-spinner" />Retrieving repositories from GitHub...</div>}

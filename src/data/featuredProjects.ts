@@ -1,7 +1,7 @@
 // This list controls only which repositories appear in the Featured view.
 // Their titles, descriptions, case studies and skills are generated from GitHub.
 export const featuredProjects = [
-  'Simpsons-Episode-Archive',
+  'frametop-hands-only',
   'YoutubeShort-Ranked-Video-Maker',
   'Chaos-Chess',
   'World-Generator-and-Explorer',

@@ -64,10 +64,9 @@ export async function getAllRepositories(username: string, force = false): Promi
   }
 }
 
-export function sortRepositories(repos: GitHubRepo[], includeForks: boolean) {
+export function sortRepositories(repos: GitHubRepo[]) {
   const featured = new Map(featuredProjects.map((name, index) => [name.toLowerCase(), index]));
-  return repos
-    .filter(repo => includeForks || !repo.fork)
+  return [...repos]
     .sort((a, b) => {
       const af = featured.get(a.name.toLowerCase());
       const bf = featured.get(b.name.toLowerCase());
