@@ -1,10 +1,17 @@
 import type { GitHubRepo } from '../types';
 import type { RepositoryContext } from '../services/github';
 import { allSkills, matchSkillToRepository } from './skills';
+import { contentValue } from './publicContent';
+import { profile } from './profile';
 
 export interface CaseStudyScreenshot {
   src: string;
   alt: string;
+  caption: string;
+}
+
+export interface CaseStudyVideo {
+  src: string;
   caption: string;
 }
 
@@ -46,6 +53,7 @@ export interface CaseStudy {
   liveUrl?: string;
   repositoryUrl: string;
   screenshots?: CaseStudyScreenshot[];
+  videos?: CaseStudyVideo[];
   accent: string;
   generated: true;
   sourceUpdatedAt: string;
@@ -58,6 +66,12 @@ interface MarkdownSection {
   lines: string[];
   children: MarkdownSection[];
 }
+
+type EditableProject = Pick<CaseStudy, 'title' | 'tagline' | 'summary' | 'role' | 'status' | 'accent' |
+  'stack' | 'overview' | 'capabilities' | 'workflows' | 'architecture' | 'engineering' | 'screenshots'>;
+
+const projectOverrides = new Map(contentValue<Array<{ repository: string } & Partial<EditableProject>>>('projects', [])
+  .map(({ repository, ...project }) => [repository.toLowerCase(), project]));
 
 const languageAccents: Record<string, string> = {
   TypeScript: '#3178c6', JavaScript: '#c6a813', Python: '#3572a5', Java: '#b07219',
@@ -270,6 +284,50 @@ function readmeScreenshots(readme: string, repo: GitHubRepo): CaseStudyScreensho
   return screenshots;
 }
 
+const videoExtension = /\.(mp4|webm|ogv|mov)$/i;
+const githubAttachment = /^\/user-attachments\/assets\/[a-f0-9-]+\/?$/i;
+
+function readmeVideos(parsed: ReturnType<typeof parseReadme>, repo: GitHubRepo): CaseStudyVideo[] {
+  const videos = new Map<string, CaseStudyVideo>();
+  const repositoryPath = repo.full_name.split('/').map(encodeURIComponent).join('/');
+  const rawBase = `https://raw.githubusercontent.com/${repositoryPath}/${encodeURIComponent(repo.default_branch || 'main')}/`;
+  const add = (source: string, label: string, inVideoSection: boolean, explicitVideo: boolean) => {
+    let url: URL;
+    try {
+      url = new URL(source.replace(/^<|>$/g, '').replace(/&amp;/g, '&'), rawBase);
+    } catch { return; }
+    if (videos.size >= 6 || !['http:', 'https:'].includes(url.protocol) || url.username || url.password) return;
+    const github = url.hostname === 'github.com';
+    const attachment = github && githubAttachment.test(url.pathname);
+    const directVideo = videoExtension.test(url.pathname);
+    if (!explicitVideo && !directVideo && !(attachment && inVideoSection)) return;
+    if (github && directVideo && /^\/[^/]+\/[^/]+\/blob\//.test(url.pathname)) url.searchParams.set('raw', 'true');
+    url.hash = '';
+    const src = url.toString();
+    if (!videos.has(src)) videos.set(src, { src, caption: plainText(label) || `Project video ${videos.size + 1}` });
+  };
+
+  const scan = (lines: string[], inVideoSection = false) => {
+    const media = /<video\b[^>]*>[\s\S]*?<\/video\s*>|(?<!!)\[([^\]\n]+)\]\(\s*(<[^>\n]+>|[^\s)]+)(?:\s+["'][^"']*["'])?\s*\)|^[\t ]*(?:[-+*][\t ]+)?<?(https?:\/\/[^<>\s]+)>?[\t ]*$/gim;
+    for (const [entry, label, link, bareUrl] of withoutCode(lines).join('\n').matchAll(media)) {
+      if (link || bareUrl) {
+        add(link || bareUrl, label || '', inVideoSection, false);
+      } else {
+        const source = entry.match(/<(?:video|source)\b[^>]*?\ssrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i);
+        if (source) add(source[1] || source[2] || source[3], '', inVideoSection, true);
+      }
+    }
+  };
+
+  scan(parsed.preamble);
+  for (const section of parsed.sections) {
+    const inVideoSection = /\bvideos?\b/i.test(section.title);
+    scan(section.lines, inVideoSection);
+    for (const child of section.children) scan(child.lines, inVideoSection || /\bvideos?\b/i.test(child.title));
+  }
+  return [...videos.values()];
+}
+
 function packageDetails(context: RepositoryContext) {
   const manifest = context.files['package.json'];
   if (!manifest) return { dependencies: [] as string[], scripts: [] as Array<{ name: string; command: string }> };
@@ -354,12 +412,13 @@ function engineeringGroups(sections: MarkdownSection[]) {
 
 export function createGeneratedCaseStudy(repo: GitHubRepo, repositoryContext: RepositoryContext = emptyContext): CaseStudy {
   const { readme, combinedText } = repositoryContext;
+  const overrides = projectOverrides.get(repo.name.toLowerCase());
   const parsed = parseReadme(readme);
   const title = readmeTitle(readme) || repositoryDisplayName(repo.name);
   const liveUrl = cleanHomepage(repo.homepage);
   const introParagraphs = paragraphs(parsed.preamble);
   const description = repo.description ? sentence(repo.description) : undefined;
-  const summary = introParagraphs.slice(0, 2).join(' ') || description || 'A public software project maintained by Alistair Bishop.';
+  const summary = introParagraphs.slice(0, 2).join(' ') || description || `A public software project maintained by ${profile.name}.`;
   const firstSentence = summary.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim();
   const relevantSkills = allSkills
     .map(skill => ({ name: skill.name, level: skill.level, reasons: matchSkillToRepository(skill, repo, combinedText) }))
@@ -367,6 +426,7 @@ export function createGeneratedCaseStudy(repo: GitHubRepo, repositoryContext: Re
   const { dependencies, scripts } = packageDetails(repositoryContext);
   const stack = inferStack(repo, relevantSkills, dependencies);
   const screenshots = readmeScreenshots(readme, repo);
+  const videos = readmeVideos(parsed, repo);
   const openingCapabilities = listItems(parsed.preamble, 12);
   const detectedCapabilities = groupsFor(parsed.sections, capabilityHeadings, 10);
   const capabilities = openingCapabilities.length >= 2
@@ -380,7 +440,7 @@ export function createGeneratedCaseStudy(repo: GitHubRepo, repositoryContext: Re
   ].slice(0, 9);
   const engineering = engineeringGroups(parsed.sections);
   const facts: CaseStudyFact[] = [
-    { label: 'Role', value: repo.fork ? 'Fork maintainer / contributor' : 'Creator & developer' },
+    { label: 'Role', value: overrides?.role ?? (repo.fork ? 'Fork maintainer / contributor' : 'Creator & developer') },
     { label: 'Project state', value: liveUrl ? 'Deployed & publicly accessible' : 'Source available on GitHub' },
     ...(repo.language ? [{ label: 'Primary language', value: repo.language }] : []),
     { label: 'Last updated', value: new Date(repo.updated_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long' }) },
@@ -412,11 +472,15 @@ export function createGeneratedCaseStudy(repo: GitHubRepo, repositoryContext: Re
     repositoryUrl: repo.html_url,
     accent: languageAccents[repo.language || ''] || '#3d6ea8',
     screenshots: screenshots.length ? screenshots : undefined,
+    videos: videos.length ? videos : undefined,
+    ...overrides,
     generated: true,
     sourceUpdatedAt: repo.updated_at,
-    sourceNote: readme
-      ? `Built from ${sourceParts.join(' and ')}. Every claim shown here is traceable to the repository.`
-      : 'README content is unavailable, so this view currently uses verified GitHub metadata only.',
+    sourceNote: overrides
+      ? 'Uses portfolio edits alongside available GitHub repository information.'
+      : readme
+        ? `Built from ${sourceParts.join(' and ')}. Every claim shown here is traceable to the repository.`
+        : 'README content is unavailable, so this view currently uses verified GitHub metadata only.',
   };
 }
 

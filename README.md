@@ -23,6 +23,18 @@ npm run preview
 
 ## Personalise the portfolio
 
+Start the local editor with:
+
+```bash
+npm run admin
+```
+
+On the first run, set and confirm your password in the terminal. Open `http://127.0.0.1:5174/`, launch **Admin** from the desktop and sign in. Use **Save changes** to write your edits to `src/data/portfolio-overrides.json`, then **Reload desktop** to preview them.
+
+Admin covers profile and recruiter details, skills, education, experience, contact links, featured-project order, case-study overrides, deployed-website labels, Welcome and Contact copy, desktop shortcuts, default appearance, achievement copy and Project Notes. Blank case-study fields continue to use GitHub data. CV PDFs and image files still live in the existing asset folders.
+
+The server listens on loopback only and keeps a salted password hash in the Git-ignored `.env.portfolio-admin` file. The GitHub Pages build contains the saved public content. To publish changes, commit and push the overrides JSON along with any referenced assets.
+
 All core personal data lives in `src/data/`:
 
 - `profile.ts` - name, headline, summary, email and GitHub username
@@ -73,7 +85,7 @@ Do not hotlink runtime assets: keep them beneath `public/assets/` so the site re
 
 ## GitHub integration and caching
 
-`src/services/github.ts` loads every page of public repositories for `alistairbishop06` with `per_page=100`, excludes forks by default, applies local featured-project ordering, and sorts remaining repositories by update time, stars and name. The Explorer View menu can reveal forks.
+`src/services/github.ts` loads every page of public repositories for the configured GitHub username with `per_page=100`, applies local featured-project ordering, and sorts remaining repositories by update time, stars and name. All Projects includes public forks.
 
 Successful repository responses are cached in `localStorage` for 30 minutes. Full README lookups are cached for two hours, while repository context is cached for twelve hours. Context cache keys include GitHub’s repository update timestamp, so a newly detected commit immediately invalidates the previous generated content. If GitHub is rate-limited or offline, the most recent repository cache is used and marked as stale. Without a cache, the Explorer shows the API error and a Retry button. No client-side token is used or exposed.
 
@@ -83,13 +95,13 @@ README lookup supports `README.md`, `README.MD`, `readme.md`, `README`, and `rea
 
 Every repository opens as an adaptive Project Properties case study. The generator reads the README's actual hierarchy and turns documented feature areas, workflows, architecture, project structure, configuration, security, privacy, testing, performance and deployment notes into purpose-built sections. It also enriches the Build tab from recognised manifests. Tabs only appear when the repository has meaningful source material for them, and the generator avoids inventing undocumented challenges or outcomes. Visitors see the repositories selected by `featuredProjects.ts` first and can switch to All Projects from the Explorer toolbar.
 
-To change the featured work, edit only the array at the top of `src/data/featuredProjects.ts`. Use the GitHub repository name exactly as it appears in the URL; the line order is the display order. Case-study copy remains automatic, so there is nothing else to update.
+To change the featured work, use **Featured projects** in Admin. Enter the repository name from its GitHub URL and use the arrows to set display order. The initial defaults live in `src/data/featuredProjects.ts`.
 
 The context loader recognises common manifests including `package.json`, `pyproject.toml`, `requirements.txt`, `pom.xml`, `build.gradle`, Unity project settings and Docker configuration. Its findings are cached locally and shared by the case-study and Skills applications.
 
 The Skills & Technologies application matches every non-fork repository against modular signals in `src/data/skills.ts`. It considers the primary language, repository name, description, topics, cached README and detected project files, then shows the evidence used for each match. Adding a relevant dependency, language, topic or README reference automatically links future repositories without another code change. The same matched skills appear inside each generated case study.
 
-To add project screenshots, include them in the repository README using normal Markdown image syntax and useful alternative text. The generator ignores common badges, logos and status shields, then uses up to four remaining images and their alternative text to build the Screenshots tab automatically.
+The project Gallery uses README screenshots and browser-playable videos. Add screenshots with Markdown image syntax and useful alternative text. Add videos as direct media links or paste GitHub-uploaded video links under a Videos heading. The Gallery also reads video sources declared with HTML video tags.
 
 ## Achievements and guided tour
 

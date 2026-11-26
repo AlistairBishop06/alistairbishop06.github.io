@@ -1,4 +1,5 @@
 import type { IconName, WindowKind } from '../types';
+import { contentValue } from './publicContent';
 
 export type AchievementCategory = 'Portfolio Tour' | 'Hidden Secrets';
 
@@ -12,7 +13,7 @@ export interface AchievementDefinition {
   action?: { kind: WindowKind; label: string };
 }
 
-export const achievements = [
+const installedAchievements = [
   { id: 'booted', title: 'Welcome to Portfolio XP', description: 'Booted the operating system and met Alistair.', hint: 'Start Portfolio XP.', category: 'Portfolio Tour', icon: 'windows', action: { kind: 'welcome', label: 'Start here' } },
   { id: 'achievement_hunter', title: 'Achievement Hunter', description: 'Opened the Achievements guide.', hint: 'Open Achievements from the desktop or Start menu.', category: 'Portfolio Tour', icon: 'favorites', action: { kind: 'achievements', label: 'Open guide' } },
   { id: 'hire_opened', title: 'Ready to Recruit', description: 'Opened Alistair’s recruiter quick view.', hint: 'Open Hire Me from the desktop or Start menu.', category: 'Portfolio Tour', icon: 'contact', action: { kind: 'hire', label: 'Quick view' } },
@@ -46,7 +47,12 @@ export const achievements = [
   { id: 'shutdown', title: 'It Is Now Safe', description: 'Shut Portfolio XP down completely.', hint: 'Use Turn Off Computer and choose Turn Off.', category: 'Hidden Secrets', icon: 'power' },
 ] as const satisfies readonly AchievementDefinition[];
 
-export type AchievementId = typeof achievements[number]['id'];
+export const defaultAchievementCopy = installedAchievements.map(({ id, title, description, hint, icon }) =>
+  ({ id, title, description, hint, icon }));
+const achievementCopy = new Map(contentValue('achievements', defaultAchievementCopy).map(item => [item.id, item]));
+export const achievements = installedAchievements.map(item => ({ ...item, ...achievementCopy.get(item.id) }));
+
+export type AchievementId = typeof installedAchievements[number]['id'];
 export type AchievementProgress = Partial<Record<AchievementId, string>>;
 
 export const achievementById = new Map<AchievementId, AchievementDefinition>(achievements.map(item => [item.id, item]));

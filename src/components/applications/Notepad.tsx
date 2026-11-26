@@ -6,8 +6,10 @@ import { getRepositoryReadme } from '../../services/github';
 import { useSystem } from '../../context/SystemContext';
 import { MenuBar } from '../common/MenuBar';
 import { IconGlyph } from '../common/IconGlyph';
+import { contentValue } from '../../data/publicContent';
 
 interface NotepadFile { name: string; url: string }
+const projectNotes = contentValue<string | null>('notes', null);
 
 export function Notepad({ repo, file }: { repo?: GitHubRepo; file?: NotepadFile }) {
   const [content, setContent] = useState('');
@@ -21,7 +23,10 @@ export function Notepad({ repo, file }: { repo?: GitHubRepo; file?: NotepadFile 
     let live = true;
     setContent('');
     setError('');
-    if (file) {
+    if (file?.url === './documents/project-notes.md' && projectNotes !== null) {
+      setContent(projectNotes);
+      setLoading(false);
+    } else if (file) {
       setLoading(true);
       void fetch(file.url)
         .then(response => {

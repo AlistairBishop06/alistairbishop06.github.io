@@ -3,6 +3,7 @@ import { profile } from '../../data/profile';
 import { socialLinks } from '../../data/socialLinks';
 import { useSystem } from '../../context/SystemContext';
 import { IconGlyph } from '../common/IconGlyph';
+import { contactCopy } from '../../data/interfaceContent';
 
 export function ContactApp() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
@@ -24,11 +25,11 @@ export function ContactApp() {
     finally { setSending(false); }
   };
   return <div className="contact-app app-fill">
-    <aside><div className="contact-envelope"><IconGlyph name="contact" size={68} /></div><h2>Contact Alistair</h2><p>Questions, opportunities and interesting ideas are always welcome.</p>
+    <aside><div className="contact-envelope"><IconGlyph name="contact" size={68} /></div><h2>{contactCopy.title}</h2><p>{contactCopy.introduction}</p>
       <button onClick={() => { unlockAchievement('contact_action'); void navigator.clipboard.writeText(profile.email); }}><IconGlyph name="copy" size={20} /> Copy email address</button>
       {socialLinks.map(link => <a href={link.url} target="_blank" rel="noreferrer" key={link.label} onClick={() => unlockAchievement('contact_action')}>{link.label} <span>↗</span></a>)}
     </aside>
-    <form onSubmit={submit}><fieldset><legend>Send a message</legend>
+    <form onSubmit={submit}><fieldset><legend>{contactCopy.formTitle}</legend>
       <label>Name:<input value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} /></label>
       <label>Email:<input type="email" value={form.email} onChange={event => setForm({ ...form, email: event.target.value })} /></label>
       <label>Subject:<input value={form.subject} onChange={event => setForm({ ...form, subject: event.target.value })} /></label>

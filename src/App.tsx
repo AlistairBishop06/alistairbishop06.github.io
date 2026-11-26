@@ -10,10 +10,12 @@ import { Taskbar } from './components/taskbar/Taskbar';
 import { WindowManager } from './components/windows/WindowManager';
 import { StartupSequence } from './components/startup/StartupSequence';
 import { defaultWallpaperId } from './data/wallpapers';
+import { appearance } from './data/interfaceContent';
+import { profile } from './data/profile';
 import { achievementById, windowAchievements, type AchievementId, type AchievementProgress } from './data/achievements';
 import { IconGlyph } from './components/common/IconGlyph';
 
-const defaultSettings: SystemSettings = { wallpaper: defaultWallpaperId, theme: 'luna', soundEnabled: true, volume: .7, highContrast: false, textScale: 1, pointer: 'classic', username: 'Alistair Bishop' };
+const defaultSettings: SystemSettings = { wallpaper: appearance.wallpaper || defaultWallpaperId, theme: appearance.theme, soundEnabled: true, volume: .7, highContrast: false, textScale: 1, pointer: 'classic', username: profile.name };
 export default function App() {
   const [settings, setSettings] = useLocalStorage('xp-settings', defaultSettings);
   const [achievementProgress, setAchievementProgress] = useLocalStorage<AchievementProgress>('xp-achievements', {});

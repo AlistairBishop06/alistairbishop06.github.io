@@ -1,6 +1,7 @@
 import type { IconName } from '../types';
+import { contentValue } from './publicContent';
 
-export const profile = {
+export const defaultProfile = {
   name: 'Alistair Bishop',
   username: 'Alistair',
   profileImage: './assets/images/AlistairProfile.jpg',
@@ -46,3 +47,5 @@ export const profile = {
     },
   ] satisfies Array<{ title: string; description: string; icon: IconName }>,
 };
+
+export const profile = contentValue('profile', defaultProfile);

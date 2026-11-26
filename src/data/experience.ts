@@ -1,4 +1,6 @@
-export const experience = [
+import { contentValue } from './publicContent';
+
+export const defaultExperience = [
   {
     role: 'Digital Marketing Officer',
     organisation: 'BlueBird Care',
@@ -12,3 +14,5 @@ export const experience = [
     details: 'During my network engineering internship, I gained hands-on experience configuring, maintaining and troubleshooting network infrastructure, including routing, switching and structured cabling. I developed a practical understanding of Active Directory forests and their role in managing users, devices and resources across an organisation. Working alongside senior engineers, I helped improve network reliability and security while producing more than 30 new network nodes in line with strict technical and policy requirements. This experience strengthened my problem-solving skills and gave me valuable insight into professional network administration, infrastructure deployment and secure systems management.',
   },
 ];
+
+export const experience = contentValue('experience', defaultExperience);

@@ -1,8 +1,9 @@
 import type { DeployedWebsite } from '../types';
+import { contentValue } from './publicContent';
 
 // Optional presentation overrides for repositories whose GitHub Website field
 // contains a deployment URL. These entries do not create websites by themselves.
-export const deployedWebsites: DeployedWebsite[] = [
+export const defaultDeployedWebsites: DeployedWebsite[] = [
   {
     name: 'Springfield Shelf',
     url: 'https://alistairbishop06.github.io/Simpsons-Episode-Archive',
@@ -25,3 +26,5 @@ export const deployedWebsites: DeployedWebsite[] = [
     featured: true,
   },
 ];
+
+export const deployedWebsites = contentValue('websites', defaultDeployedWebsites);

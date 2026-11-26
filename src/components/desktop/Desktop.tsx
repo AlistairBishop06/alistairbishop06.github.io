@@ -4,22 +4,10 @@ import { useSystem } from '../../context/SystemContext';
 import { DesktopIcon } from './DesktopIcon';
 import { DesktopContextMenu } from './DesktopContextMenu';
 import { resolveWallpaper } from '../../data/wallpapers';
+import { desktopShortcuts } from '../../data/desktopContent';
 
-const icons: Array<{ id: string; name: string; icon: IconName; kind: WindowKind }> = [
-  { id: 'welcome', name: 'Start Here', icon: 'windows', kind: 'welcome' },
-  { id: 'achievements', name: 'Achievements', icon: 'favorites', kind: 'achievements' },
-  { id: 'hire', name: 'Hire Me', icon: 'contact', kind: 'hire' },
-  { id: 'skills', name: 'Skills & Tools', icon: 'skills', kind: 'skills' },
-  { id: 'projects', name: 'My Projects', icon: 'folder', kind: 'projects' },
-  { id: 'websites', name: 'Deployed Websites', icon: 'websites', kind: 'websites' },
-  { id: 'about', name: 'About Me', icon: 'about', kind: 'about' },
-  { id: 'cv', name: 'My CV', icon: 'cv', kind: 'cv' },
-  { id: 'computer', name: 'My Computer', icon: 'computer', kind: 'computer' },
-  { id: 'browser', name: 'Internet Explorer', icon: 'browser', kind: 'browser' },
-  { id: 'contact', name: 'Contact Me', icon: 'contact', kind: 'contact' },
-  { id: 'pinball', name: '3D Pinball Space Cadet', icon: 'pinball', kind: 'pinball' },
-  { id: 'recycle', name: 'Recycle Bin', icon: 'recycle', kind: 'recycle' },
-];
+const icons: Array<{ name: string; icon: IconName; kind: WindowKind }> = desktopShortcuts.filter(item => item.visible);
+if (__PORTFOLIO_ADMIN__) icons.push({ name: 'Admin', icon: 'control', kind: 'admin' });
 
 export function Desktop() {
   const { open, play, notify, settings, unlockAchievement } = useSystem();
@@ -67,7 +55,7 @@ export function Desktop() {
     onContextMenu={event => { event.preventDefault(); setContext({ x: event.clientX, y: event.clientY }); }}
   >
     <div className={`desktop-icons ${iconsVisible ? '' : 'hidden'}`}>
-      {icons.map(item => <DesktopIcon key={item.id} {...item} selected={selected === item.id} onSelect={setSelected} onOpen={() => openIcon(item.kind)} dropTarget={item.id === 'recycle'} />)}
+      {icons.map(item => <DesktopIcon key={item.kind} id={item.kind} {...item} selected={selected === item.kind} onSelect={setSelected} onOpen={() => openIcon(item.kind)} dropTarget={item.kind === 'recycle'} />)}
     </div>
     {context && <DesktopContextMenu x={context.x} y={context.y} onClose={() => setContext(null)} onRefresh={refresh} onProperties={() => { setContext(null); open('display'); }} />}
     <div className="mobile-notice">Best experienced on a desktop - touch controls are enabled.</div>

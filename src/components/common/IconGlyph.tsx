@@ -1,6 +1,6 @@
 import type { IconName } from '../../types';
 
-const iconFiles: Record<IconName, string> = {
+export const iconFiles: Record<IconName, string> = {
   folder: 'folder.png', websites: 'websites.png', about: 'about.png', cv: 'cv.png',
   computer: 'computer.png', browser: 'browser.png', contact: 'contact.png', recycle: 'recycle.png', 'recycle-empty': 'recycle-empty.png',
   control: 'control.png', notepad: 'notepad.png', cmd: 'cmd.png', document: 'document.png',

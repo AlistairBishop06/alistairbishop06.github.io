@@ -1,11 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import type { IconName, Rect, WindowKind, XPWindow } from '../types';
+import { profile } from '../data/profile';
 
 const defaults: Record<WindowKind, { title: string; icon: IconName; rect: Rect }> = {
   projects: { title: 'My Projects', icon: 'folder', rect: { x: 110, y: 62, width: 790, height: 540 } },
   websites: { title: 'Deployed Websites', icon: 'websites', rect: { x: 145, y: 76, width: 760, height: 520 } },
-  about: { title: 'About Alistair Bishop', icon: 'about', rect: { x: 190, y: 80, width: 610, height: 460 } },
-  cv: { title: 'Alistair Bishop CV - WordPad', icon: 'cv', rect: { x: 150, y: 55, width: 750, height: 555 } },
+  about: { title: `About ${profile.name}`, icon: 'about', rect: { x: 190, y: 80, width: 610, height: 460 } },
+  cv: { title: `${profile.name} CV - WordPad`, icon: 'cv', rect: { x: 150, y: 55, width: 750, height: 555 } },
   computer: { title: 'My Computer', icon: 'computer', rect: { x: 165, y: 80, width: 720, height: 500 } },
   browser: { title: 'Internet Explorer', icon: 'browser', rect: { x: 95, y: 45, width: 850, height: 585 } },
   contact: { title: 'Contact Me', icon: 'contact', rect: { x: 230, y: 100, width: 570, height: 485 } },
@@ -26,11 +27,12 @@ const defaults: Record<WindowKind, { title: string; icon: IconName; rect: Rect }
   pinball: { title: '3D Pinball for Windows - Space Cadet', icon: 'pinball', rect: { x: 205, y: 70, width: 608, height: 477 } },
   daggerfall: { title: 'The Elder Scrolls II: Daggerfall', icon: 'app', rect: { x: 70, y: 35, width: 900, height: 560 } },
   winver: { title: 'About Windows', icon: 'windows', rect: { x: 280, y: 150, width: 460, height: 310 } },
-  welcome: { title: 'Welcome to Alistair\'s Portfolio', icon: 'windows', rect: { x: 190, y: 85, width: 680, height: 540 } },
+  welcome: { title: `Welcome to ${profile.username}'s Portfolio`, icon: 'windows', rect: { x: 190, y: 85, width: 680, height: 540 } },
   project: { title: 'Project Properties', icon: 'app', rect: { x: 135, y: 55, width: 790, height: 570 } },
   achievements: { title: 'Portfolio Achievements', icon: 'favorites', rect: { x: 155, y: 60, width: 740, height: 550 } },
-  hire: { title: 'Hire Alistair - Candidate Summary', icon: 'contact', rect: { x: 125, y: 48, width: 820, height: 620 } },
+  hire: { title: `Hire ${profile.username} - Candidate Summary`, icon: 'contact', rect: { x: 125, y: 48, width: 820, height: 620 } },
   skills: { title: 'Skills & Technologies', icon: 'skills', rect: { x: 140, y: 55, width: 800, height: 570 } },
+  admin: { title: __PORTFOLIO_ADMIN__ ? 'Portfolio Admin' : '', icon: 'control', rect: { x: 105, y: 42, width: 870, height: 620 } },
 };
 
 export function useWindowManager() {

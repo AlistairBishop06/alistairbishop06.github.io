@@ -1,17 +1,19 @@
+import { contentValue } from './publicContent';
+
 /**
- * FEATURED PROJECTS - this is the only list you need to edit.
+ * Default featured order when no order has been saved through Admin.
  *
  * Add a GitHub repository name, remove one, or drag the lines into a new order.
- * Names are case-insensitive. Everything on the project page still comes from
- * that repository's README and metadata, so there is no second config to sync.
+ * Names are case-insensitive.
  */
-export const featuredProjects = [
+export const defaultFeaturedProjects: string[] = [
   'frametop-hands-only',
   'YoutubeShort-Ranked-Video-Maker',
   'Chaos-Chess',
   'World-Generator-and-Explorer',
-] as const;
+];
 
+export const featuredProjects = contentValue('featured', defaultFeaturedProjects);
 export const featuredProjectNames = new Set(featuredProjects.map(name => name.toLowerCase()));
 
 export function featuredProjectRank(repositoryName: string) {

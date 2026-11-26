@@ -1,4 +1,6 @@
-export const education = [
+import { contentValue } from './publicContent';
+
+export const defaultEducation = [
   {
     qualification: 'BSc Computer Science',
     institution: 'University of Exeter',
@@ -18,3 +20,5 @@ export const education = [
     details: 'Grades 9988888887',
   },
 ];
+
+export const education = contentValue('education', defaultEducation);

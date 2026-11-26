@@ -1,4 +1,5 @@
 import type { GitHubRepo, IconName } from '../types';
+import { contentValue } from './publicContent';
 
 export type SkillLevel = 'Core skill' | 'Proficient' | 'Working knowledge';
 
@@ -17,7 +18,7 @@ export interface SkillGroup {
   items: PortfolioSkill[];
 }
 
-export const skillGroups: SkillGroup[] = [
+export const defaultSkillGroups: SkillGroup[] = [
   {
     id: 'languages', name: 'Programming Languages', icon: 'programs',
     description: 'Languages used across deployed applications, coursework and technical experiments.',
@@ -65,6 +66,7 @@ export const skillGroups: SkillGroup[] = [
   },
 ];
 
+export const skillGroups = contentValue('skills', defaultSkillGroups);
 export const allSkills = skillGroups.flatMap(group => group.items.map(skill => ({ ...skill, groupId: group.id, groupName: group.name, groupIcon: group.icon })));
 
 function includesSignal(value: string, signal: string) {

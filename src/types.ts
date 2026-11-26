@@ -3,7 +3,7 @@ export type WindowKind =
   | 'contact' | 'recycle' | 'control' | 'display' | 'notepad' | 'cmd'
   | 'run' | 'shutdown' | 'message' | 'help' | 'search' | 'documents'
   | 'recent' | 'email' | 'mines' | 'pinball' | 'daggerfall' | 'winver' | 'welcome' | 'project' | 'achievements'
-  | 'hire' | 'skills';
+  | 'hire' | 'skills' | 'admin';
 
 export interface Rect { x: number; y: number; width: number; height: number }
 

@@ -38,7 +38,7 @@ export function ProjectCaseStudy({ repo }: { repo?: GitHubRepo }) {
       ...(project.workflows.length || project.architecture.length || project.scripts.length ? ['Build' as const] : []),
       ...(project.engineering.length ? ['Engineering' as const] : []),
       ...(project.relevantSkills.length ? ['Skills' as const] : []),
-      ...(project.screenshots?.length ? ['Gallery' as const] : []),
+      ...(project.screenshots?.length || project.videos?.length ? ['Gallery' as const] : []),
     ];
   }, [project]);
 
@@ -109,6 +109,10 @@ export function ProjectCaseStudy({ repo }: { repo?: GitHubRepo }) {
       </div>}
 
       {tab === 'Gallery' && <div className="project-gallery">
+        {project.videos?.map(video => <figure key={video.src} className="project-gallery-video">
+          <video src={video.src} controls playsInline preload="metadata" aria-label={video.caption} />
+          <figcaption><span>{video.caption}</span><a href={video.src} target="_blank" rel="noreferrer">Open video in new tab</a></figcaption>
+        </figure>)}
         {project.screenshots?.map(image => <figure key={image.src}><img src={image.src} alt={image.alt} /><figcaption>{image.caption}</figcaption></figure>)}
       </div>}
     </div>

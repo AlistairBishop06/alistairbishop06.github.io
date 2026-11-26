@@ -294,10 +294,13 @@ button:disabled .icon-glyph { filter: grayscale(1); opacity: .42; }
 .project-dependencies code { padding: 2px 5px; border: 1px solid #c3ccd7; background: #fff; }
 .project-source-note { display: flex; align-items: flex-start; gap: 7px; margin-top: 18px; padding: 8px 10px; color: #566578; border: 1px solid #c3cfdd; background: #f5f7fa; font-size: 10px; line-height: 1.4; }
 .project-source-note .icon-glyph { flex: 0 0 auto; }
-.project-gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 12px; }
+.project-gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 12px; }
 .project-gallery figure { margin: 0; padding: 5px; border: 1px solid #888; background: #fff; box-shadow: 2px 2px 4px #aaa; }
 .project-gallery img { display: block; width: 100%; height: auto; }
 .project-gallery figcaption { padding: 6px 3px 2px; color: #444; }
+.project-gallery-video { grid-column: 1 / -1; }
+.project-gallery-video video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 440px; object-fit: contain; background: #000; }
+.project-gallery-video figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 12px; }
 .project-actions { flex: 0 0 40px; display: flex; align-items: center; gap: 7px; padding-top: 8px; }
 .project-actions span { flex: 1; }
 .project-actions button { min-height: 28px; display: flex; align-items: center; gap: 5px; padding: 3px 10px; border: 1px solid #777; background: linear-gradient(#fff,#e5e2d6); box-shadow: inset 1px 1px #fff; }

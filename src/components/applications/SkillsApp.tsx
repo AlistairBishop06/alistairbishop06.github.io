@@ -8,8 +8,8 @@ import { IconGlyph } from '../common/IconGlyph';
 
 export function SkillsApp({ initialSkill }: { initialSkill?: string }) {
   const requested = allSkills.find(skill => skill.name === initialSkill) || allSkills[0];
-  const [groupId, setGroupId] = useState(requested.groupId);
-  const [selectedName, setSelectedName] = useState(requested.name);
+  const [groupId, setGroupId] = useState(requested?.groupId ?? 'all');
+  const [selectedName, setSelectedName] = useState(requested?.name ?? '');
   const [query, setQuery] = useState('');
   const [contexts, setContexts] = useState<Record<number, RepositoryContext>>({});
   const [indexedCount, setIndexedCount] = useState(0);
@@ -48,11 +48,11 @@ export function SkillsApp({ initialSkill }: { initialSkill?: string }) {
     return matchesGroup && (!search || `${skill.name} ${skill.description} ${skill.groupName}`.toLowerCase().includes(search));
   }), [groupId, query]);
   const selected = visibleSkills.find(skill => skill.name === selectedName) || visibleSkills[0] || allSkills.find(skill => skill.name === selectedName) || allSkills[0];
-  const projects = useMemo(() => repos
+  const projects = useMemo(() => selected ? repos
     .filter(repo => !repo.fork)
     .map(repo => ({ repo, reasons: matchSkillToRepository(selected, repo, contexts[repo.id]?.combinedText || '') }))
     .filter(item => item.reasons.length)
-    .sort((a, b) => b.reasons.length - a.reasons.length || +new Date(b.repo.updated_at) - +new Date(a.repo.updated_at)), [contexts, repos, selected]);
+    .sort((a, b) => b.reasons.length - a.reasons.length || +new Date(b.repo.updated_at) - +new Date(a.repo.updated_at)) : [], [contexts, repos, selected]);
 
   const chooseGroup = (id: string) => {
     setGroupId(id);
@@ -72,11 +72,11 @@ export function SkillsApp({ initialSkill }: { initialSkill?: string }) {
 
       <main>
         <div className="skills-list" role="listbox" aria-label="Portfolio skills">
-          {visibleSkills.map(skill => <button key={skill.name} role="option" aria-selected={selected.name === skill.name} className={selected.name === skill.name ? 'selected' : ''} onClick={() => setSelectedName(skill.name)}><IconGlyph name="programs" size={25} /><span><b>{skill.name}</b><small>{skill.level}</small></span></button>)}
+          {visibleSkills.map(skill => <button key={skill.name} role="option" aria-selected={selected?.name === skill.name} className={selected?.name === skill.name ? 'selected' : ''} onClick={() => setSelectedName(skill.name)}><IconGlyph name="programs" size={25} /><span><b>{skill.name}</b><small>{skill.level}</small></span></button>)}
           {!visibleSkills.length && <p className="skills-empty">No installed skills match that search.</p>}
         </div>
 
-        <article className="skill-detail">
+        {selected && <article className="skill-detail">
           <div className="skill-detail-heading"><IconGlyph name={selected.groupIcon} size={46} /><div><small>{selected.groupName}</small><h2>{selected.name}</h2><span>{selected.level}</span></div></div>
           <p>{selected.description}</p>
           <h3>Evidence across all GitHub repositories</h3>
@@ -84,9 +84,9 @@ export function SkillsApp({ initialSkill }: { initialSkill?: string }) {
           {repositoriesError && <p className="skill-supporting">Live GitHub data is unavailable. Cached repositories will be used where possible.</p>}
           {projects.length ? <div className="skill-projects">{projects.map(({ repo, reasons }) => {
             const project = getCaseStudyForRepository(repo, contexts[repo.id]);
-            return <button key={repo.id} onClick={() => open('project', { repo }, `${project.title} - Project Properties`)}><IconGlyph name="app" size={25} /><span><b>{project.title}</b><small>{repo.description || project.tagline}</small><em>{reasons.join(' · ')}</em></span><strong>Open ›</strong></button>;
+            return <button key={repo.id} onClick={() => open('project', { repo }, `${project.title} - Project Properties`)}><IconGlyph name="app" size={25} /><span><b>{project.title}</b><small>{project.tagline}</small><em>{reasons.join(' · ')}</em></span><strong>Open ›</strong></button>;
           })}</div> : !repositoriesLoading && !indexing && <p className="skill-supporting">No repository currently advertises this skill in its language, description, topics or README. Add the relevant technology to a repository README and it will appear here automatically.</p>}
-        </article>
+        </article>}
       </main>
     </div>
   </div>;

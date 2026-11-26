@@ -9,6 +9,7 @@ const WordPadCV = lazy(() => import('./WordPadCV').then(module => ({ default: mo
 const SpaceCadetPinball = lazy(() => import('./SpaceCadetPinball').then(module => ({ default: module.SpaceCadetPinball })));
 const IntegratedMinesweeper = lazy(() => import('./IntegratedMinesweeper').then(module => ({ default: module.IntegratedMinesweeper })));
 const Daggerfall = lazy(() => import('./Daggerfall').then(module => ({ default: module.Daggerfall })));
+const Admin = __PORTFOLIO_ADMIN__ ? lazy(() => import('./AdminApp')) : null;
 import { ContactApp } from './ContactApp';
 import { MyComputer } from './MyComputer';
 import { ControlPanel } from './ControlPanel';
@@ -43,6 +44,7 @@ export function ApplicationRouter({ win, close }: { win: XPWindow; close: () => 
     case 'achievements': application = <AchievementsApp />; break;
     case 'hire': application = <HireMeApp />; break;
     case 'skills': application = <SkillsApp initialSkill={payload.skill as string | undefined} />; break;
+    case 'admin': application = Admin ? <Admin /> : null; break;
     default: application = <div className="missing-app">This application is not installed.</div>;
   }
   return <Suspense fallback={<div className="loading-state"><div className="xp-spinner" />Opening application...</div>}>{application}</Suspense>;
